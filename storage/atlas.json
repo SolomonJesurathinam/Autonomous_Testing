@@ -1,0 +1,14 @@
+{
+  "to the OrangeHRM login page.": {
+    "selector": "a[href*='login']",
+    "actionType": "browser_navigate"
+  },
+  "'admin' into the username field": {
+    "selector": "input[name=\"username\"]",
+    "actionType": "browser_type"
+  },
+  "the password 'admin123' into the password input field.": {
+    "selector": "input[name=\"password\"]",
+    "actionType": "browser_type"
+  }
+}
