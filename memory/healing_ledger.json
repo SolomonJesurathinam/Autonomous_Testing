@@ -1,0 +1,26 @@
+{
+  "input[name='username']": {
+    "healedSelector": "a:has-text('Admin')",
+    "action": "browser_click",
+    "timestamp": "2026-03-15T13:37:41.854Z",
+    "successCount": 1
+  },
+  "input[name='password1']": {
+    "healedSelector": "input[name=\"password\"]",
+    "action": "browser_type",
+    "timestamp": "2026-03-15T13:45:02.414Z",
+    "successCount": 1
+  },
+  "input[name=\"wrong_user_atlas\"]": {
+    "healedSelector": "input[name='username']",
+    "action": "browser_type",
+    "timestamp": "2026-03-15T14:08:21.582Z",
+    "successCount": 1
+  },
+  "input[name=\"broken_atlas_final\"]": {
+    "healedSelector": "input[name=\"username\"]",
+    "action": "browser_type",
+    "timestamp": "2026-03-15T14:10:54.105Z",
+    "successCount": 1
+  }
+}

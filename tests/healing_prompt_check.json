@@ -1,0 +1,17 @@
+[
+  {
+    "action": "browser_navigate",
+    "params": {
+      "url": "https://www.google.com"
+    },
+    "objective": "open google.com"
+  },
+  {
+    "action": "browser_type",
+    "params": {
+      "selector": "textarea[name='non_existent_search_box']",
+      "text": "Model Context Protocol"
+    },
+    "objective": "search for Model Context Protocol in the search box"
+  }
+]
