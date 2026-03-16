@@ -1,0 +1,6 @@
+{
+  "graphs": {
+    "council": "./src/core/Council.js:graph"
+  },
+  "env_file": ".env"
+}

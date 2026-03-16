@@ -1,4 +1,5 @@
 const BaseAgent = require('../core/BaseAgent.js');
+const jsonUtils = require('../utils/JSONUtils.js');
 
 class ArchitectAgent extends BaseAgent {
     async solve(state) {
@@ -12,16 +13,19 @@ class ArchitectAgent extends BaseAgent {
             - browser_click(selector)
             - browser_type(selector, text)
             
-            Return ONLY a JSON array of steps: 
+            Return ONLY a valid JSON array of steps. No conversational filler. 
+            Ensure all strings are properly escaped. 
+            
+            SCHEMA:
             [{"action": "browser_navigate", "url": "...", "intent": "..."},
              {"action": "browser_type", "text": "...", "intent": "..."},
              {"action": "browser_click", "intent": "..."}]
         `;
 
         const response = await this.ask(systemPrompt, state.goal);
-        const plan = JSON.parse(response.replace(/```json|```/g, ''));
+        const plan = jsonUtils.parseLLMResponse(response);
 
-        return { plan, status: "planned" };
+        return { plan: plan || [], status: "planned" };
     }
 }
 

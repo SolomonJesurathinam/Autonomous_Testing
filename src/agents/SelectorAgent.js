@@ -1,11 +1,14 @@
 const BaseAgent = require('../core/BaseAgent.js');
 const atlas = require('../memory/AtlasEngine.js');
+const jsonUtils = require('../utils/JSONUtils.js');
 
 class SelectorAgent extends BaseAgent {
     async solve(state) {
         console.log(`\x1b[36m[COUNCIL] Selector is resolving technical steps...\x1b[0m`);
         
-        const currentStep = state.plan[state.history.length];
+        const history = state.history || [];
+        const plan = state.plan || [];
+        const currentStep = plan[history.length];
         if (!currentStep) return { status: "complete" };
 
         const intent = currentStep.intent || currentStep.text || currentStep.url || currentStep.value;
@@ -46,10 +49,10 @@ class SelectorAgent extends BaseAgent {
         `;
 
         const response = await this.ask(systemPrompt, userPrompt);
-        const result = JSON.parse(response.replace(/```json|```/g, ''));
+        const result = jsonUtils.parseLLMResponse(response);
 
         return { 
-            current_action: { ...currentStep, selector: result.selector },
+            current_action: { ...currentStep, selector: result ? result.selector : null },
             status: "selecting"
         };
     }

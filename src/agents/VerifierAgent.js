@@ -1,4 +1,5 @@
 const BaseAgent = require('../core/BaseAgent.js');
+const jsonUtils = require('../utils/JSONUtils.js');
 
 class VerifierAgent extends BaseAgent {
     async solve(state, config) {
@@ -61,9 +62,9 @@ class VerifierAgent extends BaseAgent {
             `;
 
             const response = await this.ask(systemPrompt, userPrompt);
-            const feedback = JSON.parse(response.replace(/```json|```/g, ''));
+            const feedback = jsonUtils.parseLLMResponse(response);
 
-            if (feedback.result === 'success') {
+            if (feedback && feedback.result === 'success') {
                 return { status: "verified", context: { ...state.context, dom: newDom } };
             } else {
                 console.log(`\x1b[31m[COUNCIL] Verifier issued a CRITIQUE: ${feedback.critique}\x1b[0m`);
