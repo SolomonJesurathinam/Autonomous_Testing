@@ -1,8 +1,9 @@
 const { StateGraph, Annotation, START, END } = require("@langchain/langgraph");
-const architect = require('../agents/ArchitectAgent.js');
-const selector = require('../agents/SelectorAgent.js');
-const verifier = require('../agents/VerifierAgent.js');
-const chronicler = require('../agents/ChroniclerAgent.js');
+const strategist = require('../agents/StrategistAgent.js');
+const inspector = require('../agents/InspectorAgent.js');
+const executor = require('../agents/ExecutorAgent.js');
+const auditor = require('../agents/AuditorAgent.js');
+const memoirist = require('../agents/MemoiristAgent.js');
 
 /**
  * Define the Graph State using LangGraph Annotations.
@@ -57,60 +58,69 @@ class Council {
 
     _buildGraph() {
         const workflow = new StateGraph(StateAnnotation)
-            .addNode("architect", async (state, config) => {
-                const update = await architect.solve(state, config);
-                return { ...update, active_intent: `Planning steps for: "${state.goal}"` };
+            .addNode("strategist", async (state, config) => {
+                const update = await strategist.solve(state, config);
+                return { ...update, active_intent: `Strategizing for: "${state.goal}"` };
             })
-            .addNode("selector", async (state, config) => {
+            .addNode("inspector", async (state, config) => {
                 const history = state.history || [];
                 const plan = state.plan || [];
                 const currentStep = plan[history.length];
                 const stepIntent = currentStep ? (currentStep.intent || currentStep.text || currentStep.url) : "Unknown";
                 
-                const update = await selector.solve(state, config);
-                return { ...update, active_intent: `Resolving selector for: "${stepIntent}"` };
+                const update = await inspector.solve(state, config);
+                return { ...update, active_intent: `Inspecting for: "${stepIntent}"` };
             })
-            .addNode("verifier", async (state, config) => {
+            .addNode("executor", async (state, config) => {
                 const stepIntent = state.current_action ? (state.current_action.intent || state.current_action.text) : "Unknown";
-                const update = await verifier.solve(state, config);
-                return { ...update, active_intent: `Executing & Verifying: "${stepIntent}"` };
+                const update = await executor.solve(state, config);
+                return { ...update, active_intent: `Executing: "${stepIntent}"` };
             })
-            .addNode("chronicler", async (state, config) => {
-                const update = await chronicler.solve(state, config);
-                return { ...update, active_intent: "Saving success to memory..." };
+            .addNode("auditor", async (state, config) => {
+                const stepIntent = state.current_action ? (state.current_action.intent || state.current_action.text) : "Unknown";
+                const update = await auditor.solve(state, config);
+                return { ...update, active_intent: `Auditing: "${stepIntent}"` };
+            })
+            .addNode("memoirist", async (state, config) => {
+                const update = await memoirist.solve(state, config);
+                return { ...update, active_intent: "Memorizing success..." };
             });
 
         // Define the flow
-        workflow.addEdge(START, "architect");
-        workflow.addEdge("architect", "selector");
+        workflow.addEdge(START, "strategist");
+        workflow.addEdge("strategist", "inspector");
         
-        // Selector Decision: Next step or End?
-        workflow.addConditionalEdges("selector", (state) => {
+        // Inspector Decision: Next step or End?
+        workflow.addConditionalEdges("inspector", (state) => {
             if (state.status === "complete") return "end";
-            return "verifier";
+            return "executor";
         }, {
             "end": END,
-            "verifier": "verifier"
+            "executor": "executor"
         });
 
-        // Verifier Decision: Success (Chronicler) or Failure (Selector)
-        workflow.addConditionalEdges("verifier", (state) => {
+        // Executor proceeds directly to Auditor
+        workflow.addEdge("executor", "auditor");
+
+        // Auditor Decision: Success (Memoirist) or Failure (Inspector)
+        workflow.addConditionalEdges("auditor", (state) => {
             if (state.retry_count > 3) return "end";
-            if (state.status === "verified") return "chronicler";
-            return "selector";
+            if (state.status === "verified") return "memoirist";
+            return "inspector";
         }, {
-            "chronicler": "chronicler",
-            "selector": "selector",
+            "memoirist": "memoirist",
+            "inspector": "inspector",
             "end": END
         });
 
-        workflow.addEdge("chronicler", "selector");
+        // Memoirist goes back to Inspector for the next step
+        workflow.addEdge("memoirist", "inspector");
 
         return workflow.compile();
     }
 
     async plan(goal, mcpAgent, dom) {
-        console.log(`\x1b[34m[COUNCIL] Summoning the Official LangGraph Council...\x1b[0m`);
+        console.log(`\x1b[34m[COUNCIL] Summoning the Prime Council...\x1b[0m`);
         
         const initialState = {
             goal,

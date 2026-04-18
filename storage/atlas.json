@@ -1,0 +1,14 @@
+{
+  "Navigate to Google's homepage.": {
+    "selector": "a#logo",
+    "actionType": "browser_navigate"
+  },
+  "Navigate to a search engine to find information about 'model'.": {
+    "selector": "#APjFqb",
+    "actionType": "browser_navigate"
+  },
+  "Enter the search term 'model' into the search bar.": {
+    "selector": "#APjFqb",
+    "actionType": "browser_type"
+  }
+}

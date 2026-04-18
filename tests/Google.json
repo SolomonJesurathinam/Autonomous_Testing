@@ -1,0 +1,8 @@
+[
+  {
+    "action": "browser_navigate",
+    "url": "https://www.google.com",
+    "intent": "Navigate to Google's homepage.",
+    "selector": "a#logo"
+  }
+]

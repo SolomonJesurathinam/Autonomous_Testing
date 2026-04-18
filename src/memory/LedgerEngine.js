@@ -55,6 +55,19 @@ class LedgerEngine {
             this.save();
         }
     }
+
+    append(action) {
+        // For now, we'll just log successful actions to a generic list 
+        // Or we can treat them as "known good" selectors
+        if (action.selector) {
+            this.cache[action.selector] = {
+                action: action.action,
+                status: "verified",
+                timestamp: new Date().toISOString()
+            };
+            this.save();
+        }
+    }
 }
 
 module.exports = new LedgerEngine();
