@@ -1,5 +1,5 @@
-
-# LangGraph API
-.langgraph_api
-
 node_modules/
+.env
+reports/
+exported-tests/
+.DS_Store

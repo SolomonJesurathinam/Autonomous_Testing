@@ -1,4 +1,14 @@
 {
+  "name": "autonomous-testing",
+  "version": "2.0.0",
+  "description": "Multi-agent autonomous browser testing framework (LangGraph Prime Council + Gemini + MCP + self-healing Atlas memory + Playwright spec exporter).",
+  "scripts": {
+    "record": "node creator_repl.js",
+    "run": "node runner.js",
+    "scenarios": "node runner.js --list",
+    "export": "node exporter.js",
+    "test:unit": "node --test tests/core.unit.test.js"
+  },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@langchain/core": "^1.1.32",
