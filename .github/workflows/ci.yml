@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  unit-tests:
+  unit-and-smoke:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,3 +15,19 @@ jobs:
           node-version: 20
       - name: Run core unit tests
         run: npm run test:unit
+      - name: End-to-End CLI Smoke Test (scenarios, .agent.md spec, Playwright export, HTML trace)
+        run: |
+          node runner.js --list
+          node exporter.js Google --out /tmp/Google.spec.js
+          node --check /tmp/Google.spec.js
+          node -e "
+            const { parseAgentSpecFile } = require('./src/core/SpecParser.js');
+            const { generateHtmlTraceReport } = require('./src/utils/ReportHtml.js');
+            const spec = parseAgentSpecFile('./tests/specs/google-search.agent.md');
+            const html = generateHtmlTraceReport({
+              scenario: spec.name, status: 'passed', startedAt: new Date().toISOString(),
+              steps: spec.steps.map((s, i) => ({ index: i + 1, objective: s.intent, status: 'success', durationMs: 250, healed: i === 1 }))
+            }, '/tmp/trace-smoke.html');
+            if (!html.includes('SELF-HEALED')) process.exit(1);
+            console.log('CLI & HTML TRACE SMOKE PASS:', spec.name, spec.steps.length, 'steps');
+          "
